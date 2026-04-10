@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Claude AI — Cara Menggunakan Secara Maksimal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e11;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a33;
+    --border2: #3a3a45;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --subtle: #4a4a60;
+    --accent: #7c6dfa;
+    --accent2: #a594f9;
+    --accent-dim: #7c6dfa22;
+    --teal: #2dd4bf;
+    --teal-dim: #2dd4bf18;
+    --amber: #f59e0b;
+    --amber-dim: #f59e0b15;
+    --coral: #f87171;
+    --coral-dim: #f8717115;
+    --green: #4ade80;
+    --green-dim: #4ade8015;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* Ambient glow */
+  .ambient {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ambient-1 { background: #7c6dfa18; top: -200px; right: -100px; }
+  .ambient-2 { background: #2dd4bf10; bottom: 0; left: -200px; }
+
+  /* Layout */
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .hero {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 56px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-dim);
+    border: 1px solid #7c6dfa44;
+    color: var(--accent2);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, #a594f9, #2dd4bf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  .meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--subtle); }
+
+  /* Nav */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 48px;
+  }
+
+  .toc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .toc-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .toc-list li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    transition: all .15s;
+  }
+
+  .toc-list li a:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .toc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--subtle);
+    min-width: 18px;
+  }
+
+  /* Section */
+  .section { margin-bottom: 56px; }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--subtle);
+    padding-top: 6px;
+    flex-shrink: 0;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  h2 .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-left: 10px;
+    vertical-align: middle;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    margin: 24px 0 10px;
+  }
+
+  p { color: var(--muted); margin-bottom: 12px; }
+
+  /* Callout */
+  .callout {
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 16px 0;
+    border: 1px solid;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .callout.info { background: var(--accent-dim); border-color: #7c6dfa33; color: var(--accent2); }
+  .callout.success { background: var(--green-dim); border-color: #4ade8030; color: #86efac; }
+  .callout.warning { background: var(--amber-dim); border-color: #f59e0b30; color: #fcd34d; }
+  .callout.danger { background: var(--coral-dim); border-color: #f8717130; color: #fca5a5; }
+  .callout.teal { background: var(--teal-dim); border-color: #2dd4bf30; color: #5eead4; }
+
+  .callout-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .7;
+    margin-bottom: 4px;
+  }
+
+  /* 8 elements grid */
+  .elements-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) { .elements-grid { grid-template-columns: 1fr; } }
+
+  .element-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: border-color .2s;
+  }
+
+  .element-card:hover { border-color: var(--border2); }
+
+  .element-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .el-num {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .el-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: #fff; }
+  .el-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .el-example {
+    margin-top: 8px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* Code block */
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 16px;
+    margin: 16px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .code-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    opacity: 0.5;
+  }
+
+  .code-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--subtle);
+    margin-bottom: 12px;
+  }
+
+  pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #c0c0d8;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+  .copy-btn.copied { color: var(--green); border-color: #4ade8040; }
+
+  /* Levels */
+  .level-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .level-item {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .level-item:hover { border-color: var(--border2); }
+
+  .level-trigger {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .level-trigger::-webkit-details-marker { display: none; }
+
+  .lvl-badge {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .lvl-info { flex: 1; }
+  .lvl-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: #fff; }
+  .lvl-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .lvl-arrow { color: var(--subtle); font-size: 12px; transition: transform .2s; }
+  details[open] .lvl-arrow { transform: rotate(180deg); }
+
+  .level-body {
+    padding: 0 18px 18px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+    padding-top: 14px;
+  }
+
+  /* Chat simulation */
+  .chat-sim {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 20px 0;
+  }
+
+  .chat-round-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--subtle);
+    margin-bottom: 14px;
+  }
+
+  .chat-messages { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+
+  .chat-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+  }
+
+  .chat-msg.user { align-self: flex-end; align-items: flex-end; }
+  .chat-msg.ai { align-self: flex-start; }
+
+  .chat-sender { font-size: 10px; color: var(--subtle); margin-bottom: 4px; font-weight: 500; letter-spacing: .04em; }
+
+  .chat-bubble {
+    border-radius: 14px;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .chat-msg.user .chat-bubble {
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .chat-msg.ai .chat-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+
+  /* Do/Don't */
+  .do-dont {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  @media (max-width: 500px) { .do-dont { grid-template-columns: 1fr; } }
+
+  .do-box, .dont-box {
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .do-box { background: var(--green-dim); border: 1px solid #4ade8025; color: #86efac; }
+  .dont-box { background: var(--coral-dim); border: 1px solid #f8717125; color: #fca5a5; }
+  .do-box strong, .dont-box strong { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; opacity: .8; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+  th {
+    background: var(--surface);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+  td strong { color: var(--text); font-weight: 500; }
+
+  /* Prompt templates accordion */
+  .template-item {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 8px;
+    background: var(--surface);
+  }
+
+  .template-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .template-trigger::-webkit-details-marker { display: none; }
+
+  .tmpl-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tmpl-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: #fff; flex: 1; }
+  .tmpl-arrow { color: var(--subtle); font-size: 11px; transition: transform .2s; }
+  details[open] .tmpl-arrow { transform: rotate(180deg); }
+  .template-body { padding: 0 18px 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+
+  /* Checklist */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .check-box {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .check-box:hover { border-color: var(--accent); }
+  .check-box.checked { background: var(--accent); border-color: var(--accent); }
+  .check-box.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 600; }
+
+  .checklist li.done .check-box { background: var(--accent); border-color: var(--accent); }
+  .checklist li.done .check-box::after { content: '✓'; color: white; font-size: 11px; font-weight: 600; }
+  .checklist li.done span { text-decoration: line-through; opacity: .5; }
+
+  /* Formula highlight */
+  .formula {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    margin: 16px 0;
+  }
+
+  .formula mark {
+    background: none;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .mark-green { background: var(--green-dim); color: #86efac; }
+  .mark-red { background: var(--coral-dim); color: #fca5a5; }
+  .mark-blue { background: var(--accent-dim); color: var(--accent2); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 40px 0;
+  }
+
+  /* Footer */
+  footer {
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 12px;
+    color: var(--subtle);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Scroll progress */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    z-index: 999;
+    width: 0%;
+    transition: width .1s;
+  }
+
+  /* Fade in animation */
+  .section {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp .5s forwards;
+  }
+
+  .section:nth-child(1) { animation-delay: .05s; }
+  .section:nth-child(2) { animation-delay: .1s; }
+  .section:nth-child(3) { animation-delay: .15s; }
+  .section:nth-child(4) { animation-delay: .2s; }
+  .section:nth-child(5) { animation-delay: .25s; }
+  .section:nth-child(6) { animation-delay: .3s; }
+  .section:nth-child(7) { animation-delay: .35s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 0 16px 60px; }
+    .hero { padding: 48px 0 40px; }
+    h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="tag">Panduan Praktis · April 2026</div>
+    <h1>Cara Menggunakan<br><span>Claude AI</span> Secara Maksimal</h1>
+    <p class="hero-sub">Framework lengkap: dari cara menulis prompt yang benar sampai cara berinteraksi secara iteratif untuk hasil terbaik.</p>
+    <div class="meta-row">
+      <span class="meta-item"><span class="meta-dot"></span>7 Bagian</span>
+      <span class="meta-item"><span class="meta-dot"></span>Framework 8 Elemen</span>
+      <span class="meta-item"><span class="meta-dot"></span>4 Template Siap Pakai</span>
+      <span class="meta-item"><span class="meta-dot"></span>Simulasi Iterasi Nyata</span>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <div class="toc-title">Daftar Isi</div>
+    <ul class="toc-list">
+      <li><a href="#bagian1"><span class="toc-num">01</span>Framework Prompt — 8 Elemen</a></li>
+      <li><a href="#bagian2"><span class="toc-num">02</span>Framework Iterasi — 5 Level</a></li>
+      <li><a href="#bagian3"><span class="toc-num">03</span>Simulasi Iterasi Nyata</a></li>
+      <li><a href="#bagian4"><span class="toc-num">04</span>Pola Iterasi Universal</a></li>
+      <li><a href="#bagian5"><span class="toc-num">05</span>Template Feedback Iterasi</a></li>
+      <li><a href="#bagian6"><span class="toc-num">06</span>Prompt Siap Pakai</a></li>
+      <li><a href="#bagian7"><span class="toc-num">07</span>Quick Start & Kesalahan Umum</a></li>
+    </ul>
+  </nav>
+
+  <!-- Bagian 1 -->
+  <section class="section" id="bagian1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Framework Prompt — 8 Elemen <span class="badge" style="background:#7c6dfa22;color:#a594f9;border:1px solid #7c6dfa33">Fondasi</span></h2>
+    </div>
+
+    <p>Gunakan framework ini <strong style="color:var(--text)">setiap kali</strong> kamu menulis prompt baru untuk pertama kali. Tujuannya bukan output sempurna — tapi punya sesuatu yang cukup baik untuk <em>dievaluasi</em>.</p>
+
+    <div class="callout info">
+      <div class="callout-label">Gambaran Besar</div>
+      Ada 2 hal yang perlu dikuasai: <strong>Framework Prompt</strong> (cara MENULIS prompt yang bagus) dan <strong>Framework Iterasi</strong> (cara MENGGUNAKAN Claude secara keseluruhan). Keduanya sama pentingnya.
+    </div>
+
+    <div class="elements-grid">
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#7c6dfa20;color:#a594f9">1</div>
+          <span class="el-title">Task Content — Role</span>
+        </div>
+        <div class="el-desc">Kasih Claude konteks: siapa kamu, apa bisnismu, apa situasinya.</div>
+        <div class="el-example">"You are a dropshipping seller on TikTok Shop Indonesia..."</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#f59e0b20;color:#fcd34d">2</div>
+          <span class="el-title">Tone Content</span>
+        </div>
+        <div class="el-desc">Tentukan gaya bahasa yang spesifik. Jangan cuma bilang "bagus".</div>
+        <div class="el-example">"Persuasive, casual Bahasa Indonesia, high-energy sales tone."</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#4ade8020;color:#86efac">3</div>
+          <span class="el-title">Background & Data</span>
+        </div>
+        <div class="el-desc">Data nyata: produk, target audience, harga, platform, konteks bisnis.</div>
+        <div class="el-example">"Produk: Alat Pel Putar 360°. Target: ibu 25–45 th. Harga: Rp 89.000."</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#2dd4bf20;color:#5eead4">4</div>
+          <span class="el-title">Detailed Task & Rules</span>
+        </div>
+        <div class="el-desc">Instruksi spesifik + batasan yang jelas dan terukur.</div>
+        <div class="el-example">"Buat 5 judul listing. Maks 60 karakter. Harus ada angka atau hook."</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#f8717120;color:#fca5a5">5</div>
+          <span class="el-title">Examples</span>
+        </div>
+        <div class="el-desc">Tunjukkan contoh bagus vs jelek. Ini sangat powerful — lebih dari rule apapun.</div>
+        <div class="el-example">"Bagus: 'Pel 360° Lantai Bersih 2x Lebih Cepat!' — Jelek: 'Alat pel murah'"</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#a78bfa20;color:#c4b5fd">6</div>
+          <span class="el-title">Conversation History</span>
+        </div>
+        <div class="el-desc">Preferensi pribadimu, hal yang TIDAK kamu inginkan, standar kualitasmu.</div>
+        <div class="el-example">"Saya ingin copy agresif yang bikin orang langsung mau beli."</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#fb923c20;color:#fdba74">7</div>
+          <span class="el-title">Immediate Request</span>
+        </div>
+        <div class="el-desc">Perintah akhir yang jelas dan tegas. Satu kalimat, tidak ambigu.</div>
+        <div class="el-example">"Tulis 5 judul listing sekarang."</div>
+      </div>
+
+      <div class="element-card">
+        <div class="element-card-header">
+          <div class="el-num" style="background:#34d39920;color:#6ee7b7">8</div>
+          <span class="el-title">Think Step by Step</span>
+        </div>
+        <div class="el-desc">Selalu tambahkan ini. Satu phrase ini meningkatkan output secara signifikan.</div>
+        <div class="el-example">"Berpikir langkah demi langkah. Output berupa daftar bernomor."</div>
+      </div>
+    </div>
+
+    <h3>Template Prompt Lengkap</h3>
+    <div class="code-block">
+      <div class="code-label">Copy & Pakai</div>
+      <button class="copy-btn" onclick="copyCode(this, 'template-main')">Copy</button>
+      <pre id="template-main">You are a [ROLE/KONTEKS BISNIS].
+
+Tone: [GAYA BAHASA SPESIFIK]
+
+[BACKGROUND DATA: produk, audience, harga, dll]
+
+[INSTRUKSI SPESIFIK + ATURAN]
+
+Contoh bagus: [CONTOH]
+Contoh jelek: [CONTOH]
+
+Previous context: [PREFERENSI / HAL YANG TIDAK DIINGINKAN]
+
+[PERINTAH AKHIR]
+
+Berpikir langkah demi langkah.</pre>
+    </div>
+  </section>
+
+  <!-- Bagian 2 -->
+  <section class="section" id="bagian2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Framework Iterasi — 5 Level <span class="badge" style="background:#2dd4bf15;color:#5eead4;border:1px solid #2dd4bf25">Kunci Utama</span></h2>
+    </div>
+
+    <p>Prompt yang bagus hanya fondasi. Yang membuat hasil Claude benar-benar powerful adalah <strong style="color:var(--text)">cara kamu berinteraksi secara iteratif</strong> — bukan hanya menulis 1 prompt sempurna dan berharap hasilnya langsung jadi.</p>
+
+    <div class="level-list">
+
+      <details class="level-item">
+        <summary class="level-trigger">
+          <div class="lvl-badge" style="background:#7c6dfa22;color:#a594f9">1</div>
+          <div class="lvl-info">
+            <div class="lvl-title">Prompt yang Benar</div>
+            <div class="lvl-sub">8 elemen framework — fondasi utama</div>
+          </div>
+          <span class="lvl-arrow">▼</span>
+        </summary>
+        <div class="level-body">
+          Gunakan 8 elemen di atas. Tujuan putaran pertama bukan output sempurna — tujuannya punya sesuatu untuk dievaluasi. Jangan frustrasi kalau hasilnya belum sempurna di putaran pertama.
+          <div class="callout success" style="margin-top:12px">
+            <div class="callout-label">Impact</div>
+            Tanpa prompt yang terstruktur, Claude harus menebak-nebak konteksmu. Dengan 8 elemen, kamu potong 50% waktu revisi.
+          </div>
+        </div>
+      </details>
+
+      <details class="level-item">
+        <summary class="level-trigger">
+          <div class="lvl-badge" style="background:#2dd4bf20;color:#5eead4">2</div>
+          <div class="lvl-info">
+            <div class="lvl-title">Iterasi, Bukan Sekali Kirim</div>
+            <div class="lvl-sub">Output bagus butuh 2–3 putaran revisi</div>
+          </div>
+          <span class="lvl-arrow">▼</span>
+        </summary>
+        <div class="level-body">
+          Claude ingat semua konteks dalam 1 conversation — gunakan itu. Jangan buka chat baru. Lanjut di conversation yang sama dan kasih feedback spesifik.
+          <div class="do-dont" style="margin-top:12px">
+            <div class="do-box"><strong>✓ Lakukan</strong>"Bagian intro sudah oke, tapi penutupnya terlalu formal. Buat lebih santai dan ada CTA yang jelas."</div>
+            <div class="dont-box"><strong>✗ Hindari</strong>"Kurang bagus" — lalu buka chat baru dari nol.</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="level-item">
+        <summary class="level-trigger">
+          <div class="lvl-badge" style="background:#f59e0b20;color:#fcd34d">3</div>
+          <div class="lvl-info">
+            <div class="lvl-title">Claude sebagai Thinking Partner</div>
+            <div class="lvl-sub">Ajak Claude berpikir, bukan cuma eksekusi</div>
+          </div>
+          <span class="lvl-arrow">▼</span>
+        </summary>
+        <div class="level-body">
+          Bukan hanya minta Claude <em>mengerjakan</em>. Minta Claude juga <em>mengkritik</em> dan <em>mempertanyakan</em> rencanamu.
+          <div class="callout teal" style="margin-top:12px">
+            <div class="callout-label">Contoh pertanyaan</div>
+            "Apakah strategi TikTok Shop ini masuk akal untuk solo seller dengan modal terbatas?" atau "Kritik rencana saya ini dan tunjukkan apa yang paling lemah."
+          </div>
+        </div>
+      </details>
+
+      <details class="level-item">
+        <summary class="level-trigger">
+          <div class="lvl-badge" style="background:#f8717120;color:#fca5a5">4</div>
+          <div class="lvl-info">
+            <div class="lvl-title">Satu Conversation = Satu Tugas</div>
+            <div class="lvl-sub">Jaga context tetap bersih dan fokus</div>
+          </div>
+          <span class="lvl-arrow">▼</span>
+        </summary>
+        <div class="level-body">
+          Jangan campur 5 topik berbeda dalam 1 chat. Buat conversation baru untuk setiap proyek/tugas yang berbeda.
+          <div class="do-dont" style="margin-top:12px">
+            <div class="do-box"><strong>✓ Benar</strong>1 chat khusus copywriting TikTok, 1 chat khusus analisis kompetitor, 1 chat khusus strategi ads.</div>
+            <div class="dont-box"><strong>✗ Salah</strong>Di 1 chat: tanya soal Laravel, terus soal TikTok Shop, terus minta buatkan email.</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="level-item">
+        <summary class="level-trigger">
+          <div class="lvl-badge" style="background:#a78bfa20;color:#c4b5fd">5</div>
+          <div class="lvl-info">
+            <div class="lvl-title">Feedback Eksplisit & Spesifik</div>
+            <div class="lvl-sub">Arahkan Claude dengan presisi, bukan emosi</div>
+          </div>
+          <span class="lvl-arrow">▼</span>
+        </summary>
+        <div class="level-body">
+          Feedback bagus menjawab 3 hal: <strong style="color:#c4b5fd">apa yang kurang</strong>, <strong style="color:#c4b5fd">kenapa kurang</strong>, <strong style="color:#c4b5fd">mau seperti apa</strong>.
+          <div class="callout info" style="margin-top:12px">
+            Boleh tunjukkan contoh dari tempat lain: <em>"Saya mau tone seperti ini: [contoh dari copywriter lain]"</em> — Claude bisa langsung menangkap nuansanya.
+          </div>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <!-- Bagian 3 -->
+  <section class="section" id="bagian3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Simulasi Iterasi Nyata</h2>
+    </div>
+
+    <p>Contoh kasus nyata: membuat judul listing TikTok Shop untuk produk alat pel lantai. Perhatikan perbedaan kualitas output dari putaran ke putaran.</p>
+
+    <!-- Putaran 1 -->
+    <h3>Putaran 1 — Prompt Pertama</h3>
+    <div class="chat-sim">
+      <div class="chat-round-label">PUTARAN 1</div>
+      <div class="chat-messages">
+        <div class="chat-msg user">
+          <span class="chat-sender">KAMU</span>
+          <div class="chat-bubble">Buatkan judul listing TikTok Shop untuk produk alat pel lantai.</div>
+        </div>
+        <div class="chat-msg ai">
+          <span class="chat-sender">CLAUDE</span>
+          <div class="chat-bubble">1. Alat Pel Lantai Berkualitas Tinggi<br>2. Pel Lantai Anti Bau Terbaik<br>3. Alat Pel Murah dan Bagus<br>4. Pel Lantai Modern untuk Rumah<br>5. Beli Pel Lantai Sekarang</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout warning">
+      <div class="callout-label">⚠ Masalah</div>
+      Output generik, tidak ada urgensi, tidak ada hook emosional, semua judul terasa sama. Tapi ini <strong>wajar</strong> — Claude belum tahu standarmu. Jangan frustrasi, ini titik awal untuk iterasi.
+    </div>
+
+    <!-- Putaran 2 -->
+    <h3>Putaran 2 — Feedback Spesifik (JANGAN buka chat baru)</h3>
+    <div class="chat-sim">
+      <div class="chat-round-label">PUTARAN 2 — LANJUT DI CHAT YANG SAMA</div>
+      <div class="chat-messages">
+        <div class="chat-msg user">
+          <span class="chat-sender">KAMU — feedback iterasi</span>
+          <div class="chat-bubble">Ini terlalu generic. Target saya ibu-ibu 25–40 tahun yang capek beres-beres. Saya mau judul yang: ada angka atau hasil konkret, ada urgensi atau rasa sakit yang diselesaikan, maksimal 55 karakter, tidak pakai kata "berkualitas" atau "terbaik". Coba lagi 5 judul.</div>
+        </div>
+        <div class="chat-msg ai">
+          <span class="chat-sender">CLAUDE — revisi</span>
+          <div class="chat-bubble">1. Pel 360° — Lantai Bersih 2x Lebih Cepat!<br>2. Bye Capek! Pel Putar Anti Nunduk Sakit Pinggang<br>3. 1 Kali Usap, Lantai Langsung Kinclong<br>4. Pel Ajaib: Hemat 15 Menit Beres-Beres Tiap Hari<br>5. Lantai Kotor Sejam? Pel Ini Beres 10 Menit</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout success">
+      <div class="callout-label">✓ Jauh Lebih Baik</div>
+      Kamu kasih: target market spesifik, pain point yang dirasakan, rule teknis yang terukur, dan kata yang dilarang. Claude langsung punya arah yang jelas.
+    </div>
+
+    <!-- Putaran 3 -->
+    <h3>Putaran 3 — Pilih yang Terbaik + Fine-Tune</h3>
+    <div class="chat-sim">
+      <div class="chat-round-label">PUTARAN 3 — FINISHING</div>
+      <div class="chat-messages">
+        <div class="chat-msg user">
+          <span class="chat-sender">KAMU</span>
+          <div class="chat-bubble">Nomor 4 dan 5 paling bagus. Tapi "Pel Ajaib" terdengar murahan. Ganti dengan yang lebih premium tapi tetap relate. Buat 3 variasi dari nomor 4, dan 3 variasi dari nomor 5.</div>
+        </div>
+        <div class="chat-msg ai">
+          <span class="chat-sender">CLAUDE — final</span>
+          <div class="chat-bubble"><strong>Variasi #4:</strong><br>A. Pel Pintar: Hemat 15 Menit Beres-Beres Tiap Hari<br>B. Pel Pro: Rumah Bersih, Waktu Luang 15 Menit Lebih<br>C. Satu Alat, Hemat 15 Menit Setiap Hari<br><br><strong>Variasi #5:</strong><br>A. Lantai Kotor Sejam? Alat Ini Beres dalam 10 Menit<br>B. Yang Biasa 1 Jam — Dengan Ini Cukup 10 Menit<br>C. 10 Menit Beres, Lantai Kinclong Seharian</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout teal">
+      <div class="callout-label">🎯 Hasil Akhir</div>
+      Dari output generik di putaran 1, kamu sekarang punya 6 pilihan judul yang tajam, spesifik ke target market, dan siap ditest — hanya dalam 3 putaran (~5 menit).
+    </div>
+  </section>
+
+  <!-- Bagian 4 -->
+  <section class="section" id="bagian4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Pola Iterasi Universal</h2>
+    </div>
+
+    <p>Gunakan pola ini untuk <strong style="color:var(--text)">semua</strong> jenis tugas — copywriting, analisis, strategi, kode, apapun.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Putaran</th>
+            <th>Yang Kamu Lakukan</th>
+            <th>Tujuan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>Kirim prompt 8 elemen</td>
+            <td>Dapat sesuatu untuk dievaluasi</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>Feedback: apa kurang + kenapa + mau apa</td>
+            <td>Mengarahkan Claude ke standarmu</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>Pilih yang terbaik + minta fine-tune</td>
+            <td>Sempurnakan dari yang sudah mendekati</td>
+          </tr>
+          <tr>
+            <td><strong>4+</strong></td>
+            <td>Minta Claude evaluasi: "mana yang paling kuat?"</td>
+            <td>Gunakan Claude sebagai validator</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-label">Kapan Harus Berhenti?</div>
+      Kalau kamu sudah punya 2–3 pilihan yang semuanya <em>bisa dipakai</em>, berhenti. Iterasi terus tanpa kriteria jelas justru bikin bingung memilih.
+    </div>
+  </section>
+
+  <!-- Bagian 5 -->
+  <section class="section" id="bagian5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Template Feedback Iterasi</h2>
+    </div>
+
+    <p>Copy formula ini dan pakai setiap kali mau memberikan feedback ke Claude:</p>
+
+    <div class="formula">
+      <mark class="mark-green">[Yang sudah bagus]</mark> sudah oke, tapi <mark class="mark-red">[yang kurang]</mark> karena <mark class="mark-red">[alasan spesifik]</mark>.<br><br>
+      Saya mau:<br>
+      — <mark class="mark-blue">[Spesifikasi 1]</mark><br>
+      — <mark class="mark-blue">[Spesifikasi 2]</mark><br>
+      — <mark class="mark-blue">[Spesifikasi 3]</mark><br><br>
+      Jangan pakai: <mark class="mark-red">[kata/gaya yang dilarang]</mark><br><br>
+      Coba lagi <mark class="mark-blue">[jumlah]</mark> variasi.
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Template Siap Pakai</div>
+      <button class="copy-btn" onclick="copyCode(this, 'feedback-template')">Copy</button>
+      <pre id="feedback-template">[Nomor/bagian] sudah bagus, tapi [yang kurang] karena [alasan spesifik].
+
+Saya mau:
+- [Spesifikasi 1]
+- [Spesifikasi 2]
+- [Spesifikasi 3]
+
+Jangan pakai: [kata/gaya yang dilarang]
+
+Coba lagi [jumlah] variasi.</pre>
+    </div>
+  </section>
+
+  <!-- Bagian 6 -->
+  <section class="section" id="bagian6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Prompt Siap Pakai</h2>
+    </div>
+
+    <p>4 template prompt lengkap yang bisa langsung kamu copy, isi variabelnya, dan kirim ke Claude.</p>
+
+    <details class="template-item">
+      <summary class="template-trigger">
+        <div class="tmpl-dot" style="background:#7c6dfa"></div>
+        <span class="tmpl-title">TikTok Shop — Judul Listing Produk</span>
+        <span class="tmpl-arrow">▼</span>
+      </summary>
+      <div class="template-body">
+        <div class="code-block" style="margin-top:0">
+          <button class="copy-btn" onclick="copyCode(this, 'tpl-tiktok')">Copy</button>
+          <pre id="tpl-tiktok">You are a dropshipping seller on TikTok Shop Indonesia.
+
+Tone: Persuasive, casual Bahasa Indonesia (bahasa gaul), high-energy.
+
+Produk: [NAMA PRODUK]
+Target: [TARGET AUDIENCE]
+Harga: Rp [HARGA]
+
+Buat 5 judul listing TikTok Shop.
+- Maks 60 karakter
+- Ada angka atau hasil konkret
+- Ada urgensi atau pain point yang diselesaikan
+- Jangan pakai kata 'berkualitas', 'terbaik', 'murah'
+
+Contoh bagus: 'Pel 360° — Lantai Bersih 2x Lebih Cepat!'
+Contoh jelek: 'Alat yang bagus untuk rumah anda'
+
+Previous context: Saya mau copy agresif yang bikin orang langsung klik beli.
+
+Tulis 5 judul sekarang. Berpikir langkah demi langkah.</pre>
+        </div>
+      </div>
+    </details>
+
+    <details class="template-item">
+      <summary class="template-trigger">
+        <div class="tmpl-dot" style="background:#2dd4bf"></div>
+        <span class="tmpl-title">Analisis Kompetitor</span>
+        <span class="tmpl-arrow">▼</span>
+      </summary>
+      <div class="template-body">
+        <div class="code-block" style="margin-top:0">
+          <button class="copy-btn" onclick="copyCode(this, 'tpl-kompetitor')">Copy</button>
+          <pre id="tpl-kompetitor">You are a founder analysing competitors in your market.
+
+Tone: Strategic and analytical.
+
+Company: [BISNIS KAMU]
+Competitors: [KOMPETITOR 1], [KOMPETITOR 2]
+
+Analyse their positioning, pricing and marketing strategy.
+Identify their biggest advantage and biggest weakness.
+
+Previous context: I am not looking for surface-level observations.
+I want to understand where they are genuinely stronger than me
+and where there is an opening in the market.
+
+Write the analysis. Think step by step.</pre>
+        </div>
+      </div>
+    </details>
+
+    <details class="template-item">
+      <summary class="template-trigger">
+        <div class="tmpl-dot" style="background:#f59e0b"></div>
+        <span class="tmpl-title">Strategi Marketing</span>
+        <span class="tmpl-arrow">▼</span>
+      </summary>
+      <div class="template-body">
+        <div class="code-block" style="margin-top:0">
+          <button class="copy-btn" onclick="copyCode(this, 'tpl-marketing')">Copy</button>
+          <pre id="tpl-marketing">You are a founder building a marketing strategy for your startup.
+
+Tone: Practical and tactical.
+
+Product: [PRODUK]
+Target audience: [AUDIENCE]
+Budget: [BUDGET]
+
+Design a strategy to acquire the first 1000 customers.
+Focus on the highest leverage channels.
+
+Previous context: I do not want a generic full-funnel plan.
+I want the most practical actions I could implement first
+with limited time and budget.
+
+Write the plan. Think step by step.</pre>
+        </div>
+      </div>
+    </details>
+
+    <details class="template-item">
+      <summary class="template-trigger">
+        <div class="tmpl-dot" style="background:#f87171"></div>
+        <span class="tmpl-title">Validasi Ide Bisnis / SaaS</span>
+        <span class="tmpl-arrow">▼</span>
+      </summary>
+      <div class="template-body">
+        <div class="code-block" style="margin-top:0">
+          <button class="copy-btn" onclick="copyCode(this, 'tpl-validasi')">Copy</button>
+          <pre id="tpl-validasi">You are a founder evaluating a potential startup idea.
+
+Tone: Analytical and practical.
+
+Business idea: [IDE]
+Target customer: [CUSTOMER TYPE]
+Revenue model: [MODEL]
+
+Evaluate whether this idea has real market demand.
+Identify the biggest risks and strongest signals that it could succeed.
+
+Previous context: I care more about commercial viability than
+whether the idea feels exciting. I want a realistic answer,
+not encouragement.
+
+Write the evaluation. Think step by step.</pre>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Bagian 7 -->
+  <section class="section" id="bagian7">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Quick Start & Kesalahan Umum</h2>
+    </div>
+
+    <h3>Urutan Belajar yang Disarankan</h3>
+    <ul class="checklist" id="checklist">
+      <li onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <span><strong style="color:var(--text)">Minggu 1:</strong> Kuasai 8 elemen prompt. Pakai template di Bagian 1 untuk semua prompt baru.</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <span><strong style="color:var(--text)">Minggu 2:</strong> Biasakan iterasi. Jangan pernah buka chat baru sebelum minimal 2 putaran revisi.</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <span><strong style="color:var(--text)">Minggu 3+:</strong> Mulai gunakan Claude sebagai thinking partner — bukan hanya eksekutor.</span>
+      </li>
+    </ul>
+
+    <h3>Kesalahan Paling Umum</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kesalahan</th>
+            <th>Solusi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Prompt 1 kalimat tanpa konteks</strong></td>
+            <td>Pakai 8 elemen — minimal 5 dari 8</td>
+          </tr>
+          <tr>
+            <td><strong>Buka chat baru setelah output pertama</strong></td>
+            <td>Lanjut di chat yang sama, kasih feedback spesifik</td>
+          </tr>
+          <tr>
+            <td><strong>Feedback samar: "kurang bagus"</strong></td>
+            <td>Formula: apa kurang + kenapa + mau seperti apa</td>
+          </tr>
+          <tr>
+            <td><strong>Campur 5 topik dalam 1 chat</strong></td>
+            <td>1 conversation = 1 tugas/proyek</td>
+          </tr>
+          <tr>
+            <td><strong>Terima output pertama langsung</strong></td>
+            <td>Selalu iterasi minimal 2–3 putaran</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info" style="margin-top:24px">
+      <div class="callout-label">Ingat</div>
+      Setiap feedback yang kamu kasih ke Claude adalah cara kamu "mengajari" Claude tentang seleramu — dan itu terakumulasi dalam 1 conversation yang sama. Semakin kamu jelaskan preferensimu, semakin Claude menyesuaikan outputnya.
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+</div>
+
+<footer>
+  <div class="container" style="padding-bottom:0">
+    Panduan ini dibuat dengan Claude AI · April 2026 · <a href="https://claude.ai" style="color:var(--accent2);text-decoration:none">claude.ai</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll progress
+  window.addEventListener('scroll', () => {
+    const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progress').style.width = scrolled + '%';
+  });
+
+  // Copy code
+  function copyCode(btn, id) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // Checklist toggle
+  function toggleCheck(li) {
+    const box = li.querySelector('.check-box');
+    box.classList.toggle('checked');
+    li.classList.toggle('done');
+  }
+
+  // Smooth scroll for TOC links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>
